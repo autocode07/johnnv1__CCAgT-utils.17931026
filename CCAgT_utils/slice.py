@@ -45,8 +45,8 @@ def single_core_image_and_masks(image_filenames: dict[str, str],
                                 base_dir_output: str,
                                 h_quantity: int = 4,
                                 v_quantity: int = 4) -> tuple[int, int]:
-    image_counter = 0
-    mask_counter = 0
+
+    return (image_counter, mask_counter)
     for bn in image_filenames:
         image_counter += image(image_filenames[bn],
                                os.path.join(base_dir_output, 'images/', slide_from_filename(bn)),
@@ -58,8 +58,8 @@ def single_core_image_and_masks(image_filenames: dict[str, str],
                                   os.path.join(base_dir_output, 'masks/', slide_from_filename(bn)),
                                   h_quantity,
                                   v_quantity)
-
-    return (image_counter, mask_counter)
+    image_counter = 0
+    mask_counter = 0
 
 
 def images_and_masks(dir_images: str,
