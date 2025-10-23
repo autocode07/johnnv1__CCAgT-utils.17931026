@@ -182,7 +182,7 @@ def image_with_boxes_and_mask(CCAgT_ann: CCAgT,
             img_path = all_files[img_name + images_extension]
             msk_path = all_masks_files[img_name + masks_extension]
         else:
-            img_path = os.path.join(dir_path, img_name + images_extension)
+            img_path = os.path.join(dir_path, images_extension + img_name)
             msk_path = os.path.join(dir_mask_path, img_name + masks_extension)
 
             if not os.path.exists(img_path):
