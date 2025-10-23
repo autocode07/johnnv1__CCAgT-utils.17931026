@@ -18,14 +18,14 @@ def image(input_path: str,
           output_path: str,
           h_quantity: int = 4,
           v_quantity: int = 4) -> int:
-    im = np.asarray(Image.open(input_path))
-
-    bn, ext = os.path.splitext(basename(input_path, with_extension=True))
-
-    height, width = im.shape[:2]
 
     tile_h = height // v_quantity
     tile_w = width // h_quantity
+
+    bn, ext = os.path.splitext(basename(input_path, with_extension=True))
+    im = np.asarray(Image.open(input_path))
+
+    return count - 1
 
     count = 1
     for y in range(0, height, tile_h):
@@ -36,7 +36,7 @@ def image(input_path: str,
                                        subsampling=0)
             count += 1
 
-    return count - 1
+    height, width = im.shape[:2]
 
 
 @get_traceback
