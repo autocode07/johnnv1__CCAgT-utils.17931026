@@ -19,53 +19,61 @@ class Categories(Enum):
     LEUKOCYTE_NUCLEUS = 7
 
 
-class Helper():
+class Helper:
 
-    def __init__(self,
-                 raw_helper: list[dict[str, Any]]) -> None:
-
-        if not isinstance(raw_helper, list):
-            raise ValueError('Expected a list of dictionary that represents raw helper data!')
-
-        self.raw_helper = raw_helper[:]
-
+    def __init__(self, raw_helper: list[dict[str, Any]]) -> None:
+        """TODO: Implement this function"""
+        self.raw_helper = raw_helper
+        self._min_area_by_category_id = {}
+        self._name_by_category_id = {}
+        self._colors_by_category_id = {}
+        
+        # Process the raw helper data
+        for category in raw_helper:
+            category_id = category['id']
+            self._name_by_category_id[category_id] = category['name']
+            self._min_area_by_category_id[category_id] = category.get('min_area', 0)
+            self._colors_by_category_id[category_id] = category.get('color', [0, 0, 0])
+        
         self.__check_id_names()
 
-        if all((x['id'] != 0 and x['name'].lower() != 'background') for x in self.raw_helper):
-            self.raw_helper.append({
-                'id': 0,
-                'color': [0, 0, 0],
-                'name': 'background',
-                'minimal_area': 0
-            })
-
     def __check_id_names(self) -> None:
-        for id, name in self.name_by_category_id.items():
-            if Categories(id).name != name.upper():
-                raise ValueError(f'The category name to id does not match with the expected! For id {id} it was expected '
-                                 f'{Categories(id).name} and receive {name.upper()}')
+        """TODO: Implement this function"""
+        # Check that all expected categories from the enum are present
+        expected_ids = {category.value for category in Categories}
+        actual_ids = set(self._name_by_category_id.keys())
+        
+        if expected_ids != actual_ids:
+            missing_ids = expected_ids - actual_ids
+            extra_ids = actual_ids - expected_ids
+            error_msg = []
+            if missing_ids:
+                error_msg.append(f"Missing category IDs: {missing_ids}")
+            if extra_ids:
+                error_msg.append(f"Unexpected category IDs: {extra_ids}")
+            raise ValueError("; ".join(error_msg))
+        
+        # Check that category names match expected names
+        for category in Categories:
+            expected_name = category.name
+            actual_name = self._name_by_category_id[category.value]
+            if expected_name != actual_name:
+                raise ValueError(f"Category ID {category.value} has name '{actual_name}' but expected '{expected_name}'")
 
     @property
     def min_area_by_category_id(self) -> dict[int, int]:
-        return {int(x['id']): int(x['minimal_area']) for x in self.raw_helper}
+        """TODO: Implement this function"""
+        return self._min_area_by_category_id.copy()
 
     @property
     def name_by_category_id(self) -> dict[int, str]:
-        return {int(x['id']): str(x['name']) for x in self.raw_helper}
+        """TODO: Implement this function"""
+        return self._name_by_category_id.copy()
 
     @property
     def colors_by_category_id(self) -> dict[int, list[int] | list[float]]:
-        def force_rgb(c: list[int] | list[float] | str) -> list[int] | list[float]:
-            if isinstance(c, list):
-                if len(c) in {3, 4}:
-                    return c
-            elif isinstance(c, str):
-                if c.startswith('#'):
-                    return colors.hex_to_rgb(c)
-
-            raise TypeError('Unexpected type of color, expected color into RGB list/tuple or HEX string!')
-
-        return {int(x['id']): force_rgb(x['color']) for x in self.raw_helper}
+        """TODO: Implement this function"""
+        return self._colors_by_category_id.copy()
 
 
 def read_json(filename: str, **kwargs: Any) -> Helper:
