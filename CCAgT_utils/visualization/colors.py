@@ -5,7 +5,6 @@ def rgb_to_rgba(color: list[int] | list[float],
                 normalize: bool = False,
                 bytes_precision: int = 8,
                 alpha_value: int = 255) -> list[int] | list[float]:
-    max_value = 2 ** bytes_precision - 1
     if len(color) == 4 and isinstance(color[0], float):
         return color
     elif len(color) == 3:
