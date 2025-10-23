@@ -62,7 +62,8 @@ class BBox:
         return (self.x_init, self.y_init)
 
     @property
-    def upper_right_point(self) -> tuple[int, int]:
+    def upper_right_point(self) ->tuple[int, int]:
+        """TODO: Implement this function"""
         return (self.x_end, self.y_init)
 
     @property
