@@ -62,41 +62,30 @@ def single_core_image_and_masks(image_filenames: dict[str, str],
     return (image_counter, mask_counter)
 
 
-def images_and_masks(dir_images: str,
-                     dir_masks: str,
-                     dir_output: str,
-                     h_quantity: int = 4,
-                     v_quantity: int = 4,
-                     **kwargs: Any) -> None:
-
-    image_filenames = {basename(k): v for k, v in find_files(dir_images, **kwargs).items()}
-    mask_filenames = {basename(k): v for k, v in find_files(dir_masks, **kwargs).items()}
-
-    slides = {slide_from_filename(i) for i in image_filenames}
-    create_structure(dir_output, slides)
-
-    cpu_num = multiprocessing.cpu_count()
-    workers = multiprocessing.Pool(processes=cpu_num)
-    filenames_splitted = np.array_split(list(image_filenames), cpu_num)
-    print(f'Start the split of images and masks into {h_quantity}x{v_quantity} parts using {cpu_num} cores with '
-          f'{len(filenames_splitted[0])} images and masks per core...')
-    processes = []
-    for filenames in filenames_splitted:
-        img_filenames = {k: image_filenames[k] for k in filenames}
-        msk_filenames = {k: mask_filenames[k] for k in filenames}
-        p = workers.apply_async(single_core_image_and_masks, (img_filenames,
-                                                              msk_filenames,
-                                                              dir_output,
-                                                              h_quantity,
-                                                              v_quantity))
-        processes.append(p)
-
-    image_counter = 0
-    mask_counter = 0
-    for p in processes:
-        im_counter, msk_counter = p.get()
-        image_counter += im_counter
-        mask_counter += msk_counter
-
-    print(f'Successful splitted {len(image_filenames)}/{len(mask_filenames)} images/masks into {image_counter}/{mask_counter}'
-          ' images/masks')
+def images_and_masks(dir_images: str, dir_masks: str, dir_output: str,
+    h_quantity: int=4, v_quantity: int=4, **kwargs: Any) ->None:
+    """TODO: Implement this function"""
+    # Find all image files
+    image_files = find_files(dir_images)
+    
+    # Find all mask files
+    mask_files = find_files(dir_masks)
+    
+    # Create output directory structure
+    create_structure(dir_output)
+    create_structure(os.path.join(dir_output, 'images'))
+    create_structure(os.path.join(dir_output, 'masks'))
+    
+    # Create dictionaries mapping basenames to file paths
+    image_filenames = {}
+    for image_file in image_files:
+        bn = basename(image_file, with_extension=False)
+        image_filenames[bn] = image_file
+    
+    mask_filenames = {}
+    for mask_file in mask_files:
+        bn = basename(mask_file, with_extension=False)
+        mask_filenames[bn] = mask_file
+    
+    # Process images and masks
+    single_core_image_and_masks(image_filenames, mask_filenames, dir_output, h_quantity, v_quantity)
